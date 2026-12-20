@@ -4,6 +4,7 @@
 | --- | --- |
 | `config/env.ts` | Környezeti változók (Supabase cím, kulcs) beolvasása |
 | `config/storage.ts` | Profilképek nyilvános címe (`avatarUrl`) |
+| `config/startupImages.ts` | iPhone indítóképek méretei (a képeket a `scripts/gen-icons.mjs` készíti a `public/icons/startup/` mappába; csere után az ikont újra a főképernyőre kell tenni) |
 | `config/legal.ts` | Az üzemeltető adatai a jogi oldalakhoz – **élesítés előtt kitöltendő** |
 | `config/routes.ts` | **Az összes útvonal egy helyen** (`ROUTES`), mely oldalak védettek, biztonságos visszatérési cím |
 | `datetime/` | Dátumformázás magyarul, bukaresti időzóna, óraátállítás – mellette a tesztje |
