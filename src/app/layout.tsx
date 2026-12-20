@@ -6,6 +6,7 @@ import { ServiceWorkerRegistrar } from "@/frontend/components/system/ServiceWork
 import { AppHeader } from "@/frontend/components/layout/AppHeader";
 import { sansFont, displayFont } from "@/frontend/styles/fonts";
 import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE } from "@/shared/config/app";
+import { STARTUP_SCREENS, startupImageFile, startupImageMedia } from "@/shared/config/startupImages";
 import "@/frontend/styles/globals.css";
 
 export const metadata: Metadata = {
@@ -15,7 +16,16 @@ export const metadata: Metadata = {
   // A linkelőnézet képeinek teljes címe (élesben APP_URL; nélküle a Vercel a saját címét használja)
   ...(process.env.APP_URL ? { metadataBase: new URL(process.env.APP_URL) } : {}),
   // Telepített appként (iPhone kezdőképernyő) is a saját nevével, sötét állapotsorral
-  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "black-translucent" },
+  // Indításkor fehér képernyő helyett sötét háttér az ikonnal (képernyőméretenként, lásd startupImages.ts)
+  appleWebApp: {
+    capable: true,
+    title: APP_NAME,
+    statusBarStyle: "black-translucent",
+    startupImage: STARTUP_SCREENS.map((screen) => ({
+      url: `/icons/startup/${startupImageFile(screen)}`,
+      media: startupImageMedia(screen),
+    })),
+  },
   icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
