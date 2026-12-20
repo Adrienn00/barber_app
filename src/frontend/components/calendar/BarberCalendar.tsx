@@ -39,6 +39,8 @@ type BarberCalendarProps = {
   customers: CustomerOption[];
   /** Megnyitáskor rögtön a kézi foglalás űrlapja (a mostani időponttal) */
   openNewBooking?: boolean;
+  /** A szerver által előre betöltött időszak (a mai hét) és adatai – az első megjelenéshez nem kell külön lekérés */
+  initial?: { from: string; to: string; data: CalendarData };
 };
 
 type Slot = { date: string; startTime: string; endTime: string; allDay: boolean };
@@ -79,10 +81,12 @@ function subscribeToMobile(onChange: () => void) {
  * A barber naptára (Google Naptár-szerű): nap / hét / hónap nézet, színkódolt foglalások és
  * magánprogramok, gyors szünet, kijelöléssel új program vagy kézi foglalás, húzással áthelyezés.
  */
-export function BarberCalendar({ barberId, services, customers, openNewBooking = false }: BarberCalendarProps) {
+export function BarberCalendar({ barberId, services, customers, openNewBooking = false, initial }: BarberCalendarProps) {
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const isMobile = useSyncExternalStore(subscribeToMobile, isMobileScreen, () => false);
-  const [data, setData] = useState<CalendarData>(EMPTY);
+  const [data, setData] = useState<CalendarData>(initial?.data ?? EMPTY);
+  // Az előre betöltött időszak: csak az első megjelenésnél használjuk, utána minden lapozás lekér
+  const preloaded = useRef(initial ? { from: initial.from, to: initial.to } : null);
   const [loading, setLoading] = useState(false);
   const [dialog, setDialog] = useState<DialogState>(() => (openNewBooking ? newNow("booking") : null));
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -115,7 +119,12 @@ export function BarberCalendar({ barberId, services, customers, openNewBooking =
   );
 
   function handleDatesSet(arg: DatesSetArg) {
-    range.current = { from: floatingToUtcIso(arg.start), to: floatingToUtcIso(arg.end) };
+    const next = { from: floatingToUtcIso(arg.start), to: floatingToUtcIso(arg.end) };
+    range.current = next;
+    // Első megjelenés: ha a látható nap/hét benne van az előre betöltött hétben, nincs mit lekérni
+    const pre = preloaded.current;
+    preloaded.current = null;
+    if (pre && next.from >= pre.from && next.to <= pre.to) return;
     void reload();
   }
 

@@ -28,14 +28,15 @@ async function isFreshOpen(): Promise<boolean> {
 // Fióktörlés után (?fiok=torolve) visszajelzés a tetején.
 // A barber az app megnyitásakor a beállított indulóoldalára kerül (naptár / új kézi foglalás).
 export default async function HomePage({ searchParams }: PageProps<"/">) {
-  const [query, openSlots] = await Promise.all([searchParams, getOpenSlots()]);
+  const [query, user] = await Promise.all([searchParams, getCurrentUser()]);
   const deleted = query.fiok === "torolve";
 
-  const user = await getCurrentUser();
+  // Előbb az átirányítás: a barber az indulóoldalára megy, neki nem kell kiszámolni a szabad időpontokat
   if (user?.isApprovedBarber && !deleted && (await isFreshOpen())) {
     const target = startPagePath(await getMyStartPage(user.barber!.id));
     if (target) redirect(target);
   }
+  const openSlots = await getOpenSlots();
   return (
     <main className="flex-1">
       {deleted && (

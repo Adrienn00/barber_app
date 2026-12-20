@@ -46,6 +46,21 @@ export function addDaysToDate(date: string, days: number): string {
 }
 
 /**
+ * Az adott időpont bukaresti hete: hétfő 0:00-tól a következő hétfő 0:00-ig, UTC ISO-ban
+ * (pontosan úgy, ahogy a naptár heti nézete kéri le – óraátállítás hetén is).
+ */
+export function bucharestWeekRange(now: Date = new Date()): { from: string; to: string } {
+  const today = toBucharestDate(now);
+  const [y, m, d] = today.split("-").map(Number);
+  const sinceMonday = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
+  const monday = addDaysToDate(today, -sinceMonday);
+  return {
+    from: bucharestToUtc(`${monday}T00:00`).toISOString(),
+    to: bucharestToUtc(`${addDaysToDate(monday, 7)}T00:00`).toISOString(),
+  };
+}
+
+/**
  * A naptár „lebegő” időt használ: a bukaresti helyi időt UTC-nek álcázva kapja meg, így a néző gépének
  * időzónájától függetlenül mindig bukaresti időt mutat. Ez a függvény egy ilyen naptár-dátumot
  * alakít vissza helyi szöveggé: pl. 14:00 → „2026-10-03T14:00”.

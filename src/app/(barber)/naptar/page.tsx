@@ -1,5 +1,5 @@
 import { requireApprovedBarber } from "@/backend/auth/auth.service";
-import { listMyCustomers, listMyServices } from "@/backend/calendar/calendar.service";
+import { getCalendar, listMyCustomers, listMyServices } from "@/backend/calendar/calendar.service";
 import { getSetupStatus } from "@/backend/schedule/schedule.service";
 import { SetupChecklist } from "@/frontend/components/barber/SetupChecklist";
 import { ShareLinkButton } from "@/frontend/components/barber/ShareLinkButton";
@@ -7,6 +7,7 @@ import { InstallAppButton } from "@/frontend/components/system/InstallAppButton"
 import { BarberCalendar } from "@/frontend/components/calendar/BarberCalendar";
 import { PageHeader } from "@/frontend/components/layout/PageHeader";
 import { ROUTES, barberPath } from "@/shared/config/routes";
+import { bucharestWeekRange } from "@/shared/datetime/datetime";
 
 // /naptar – a barber naptára: foglalások, magánprogramok, gyors szünet, kézi foglalás.
 // Új barbernél fölötte a „Kezdő lépések” (szolgáltatások, munkaidő), amíg nem foglalható.
@@ -14,10 +15,13 @@ import { ROUTES, barberPath } from "@/shared/config/routes";
 export default async function CalendarPage({ searchParams }: PageProps<"/naptar">) {
   const user = await requireApprovedBarber(ROUTES.barberCalendar);
   const barberId = user.barber!.id;
-  const [services, customers, setup] = await Promise.all([
+  // A mai hét foglalásai rögtön az oldallal érkeznek (a naptárnak nem kell betöltés után külön lekérnie)
+  const week = bucharestWeekRange();
+  const [services, customers, setup, weekData] = await Promise.all([
     listMyServices(barberId),
     listMyCustomers(barberId),
     getSetupStatus(barberId),
+    getCalendar(barberId, week.from, week.to),
   ]);
   const publicPath = barberPath(user.barber!.slug);
   // ?uj=foglalas: rögtön a kézi foglalás űrlapja (indulóoldal, vagy gyors link)
@@ -33,7 +37,13 @@ export default async function CalendarPage({ searchParams }: PageProps<"/naptar"
         </div>
       </div>
       <SetupChecklist status={setup} publicPath={publicPath} />
-      <BarberCalendar barberId={barberId} services={services} customers={customers} openNewBooking={openNewBooking} />
+      <BarberCalendar
+        barberId={barberId}
+        services={services}
+        customers={customers}
+        openNewBooking={openNewBooking}
+        initial={{ ...week, data: weekData }}
+      />
     </main>
   );
 }

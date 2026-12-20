@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDaysToDate,
   bucharestToUtc,
+  bucharestWeekRange,
   formatDateHu,
   formatDateTimeHu,
   toBucharestDate,
@@ -18,6 +19,26 @@ describe("UTC → bukaresti helyi idő", () => {
 
   it("éjfél körül a helyi dátumot adja (nem az UTC-t)", () => {
     expect(toBucharestDate("2026-10-02T22:30:00Z")).toBe("2026-10-03");
+  });
+});
+
+describe("bucharestWeekRange", () => {
+  it("hétfő 0:00-tól a következő hétfő 0:00-ig (bukaresti idő)", () => {
+    // 2026. december 20. vasárnap → a hét 12. 14-én, hétfőn kezdődik
+    expect(bucharestWeekRange(new Date("2026-12-20T15:00:00Z"))).toEqual({
+      from: "2026-12-13T22:00:00.000Z",
+      to: "2026-12-20T22:00:00.000Z",
+    });
+    // Hétfő hajnal helyi idő szerint (UTC-ben még vasárnap): már az új hét
+    expect(bucharestWeekRange(new Date("2026-12-20T22:30:00Z")).from).toBe("2026-12-20T22:00:00.000Z");
+  });
+
+  it("az óraátállítás hetén is helyi éjféltől éjfélig tart", () => {
+    // 2026. október 25-én (vasárnap) áll át a téli időre
+    expect(bucharestWeekRange(new Date("2026-10-22T10:00:00Z"))).toEqual({
+      from: "2026-10-18T21:00:00.000Z",
+      to: "2026-10-25T22:00:00.000Z",
+    });
   });
 });
 
