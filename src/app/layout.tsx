@@ -27,6 +27,9 @@ export const metadata: Metadata = {
     })),
   },
   icons: { apple: "/icons/apple-touch-icon.png" },
+  // A Next.js a `capable: true`-ból csak az általános „mobile-web-app-capable”-t írja ki; az iPhone az
+  // indítóképet (apple-touch-startup-image) csak a régi, Apple-féle jelöléssel veszi figyelembe.
+  other: { "apple-mobile-web-app-capable": "yes" },
 };
 
 export const viewport: Viewport = {
