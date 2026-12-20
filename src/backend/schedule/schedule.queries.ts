@@ -23,6 +23,11 @@ export function replaceWorkingHours(db: DbClient, slots: WorkingHoursSlot[]) {
   return db.rpc("set_my_working_hours", { p_slots: slots });
 }
 
+/** Egy felhasználó barberprofiljának státusza és indulóoldala (az app megnyitásakor, a proxyban) */
+export function selectStartPageOfUser(db: DbClient, userId: string) {
+  return db.from("barbers").select("status, barber_settings(start_page)").eq("user_id", userId).maybeSingle();
+}
+
 export function selectStartPage(db: DbClient, barberId: string) {
   return db.from("barber_settings").select("start_page").eq("barber_id", barberId).maybeSingle();
 }

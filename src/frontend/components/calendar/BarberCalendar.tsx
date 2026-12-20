@@ -1,11 +1,7 @@
 "use client";
 
 import type { DateSelectArg, DatesSetArg, EventChangeArg, EventClickArg } from "@fullcalendar/core";
-import huLocale from "@fullcalendar/core/locales/hu";
-import dayGridPlugin from "@fullcalendar/daygrid";
-import interactionPlugin from "@fullcalendar/interaction";
-import FullCalendar from "@fullcalendar/react";
-import timeGridPlugin from "@fullcalendar/timegrid";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   loadCalendarAction,
@@ -65,7 +61,12 @@ function newNow(tab: NewEntryTab): DialogState {
   return { type: "new", slot: { date: now.slice(0, 10), startTime, endTime, allDay: false }, tab };
 }
 
-const EMPTY: CalendarData = { bookings: [], proposals: [], privateEvents: [], workingHours: [] };
+const CALENDAR_PLACEHOLDER = <div className="h-[560px] animate-pulse rounded-lg bg-background" />;
+
+// A naptárrács (nagy program) utólag töltődik be: a gombok és az űrlap addig is használhatók
+const CalendarView = dynamic(() => import("./CalendarView"), { ssr: false, loading: () => CALENDAR_PLACEHOLDER });
+
+const EMPTY: CalendarData ={ bookings: [], proposals: [], privateEvents: [], workingHours: [] };
 
 // A naptár csak a böngészőben jelenik meg, és a képernyőmérethez igazítja a nézetet
 const MOBILE_QUERY = "(max-width: 767px)";
@@ -220,58 +221,19 @@ export function BarberCalendar({ barberId, services, customers, openNewBooking =
 
       <div className={`rounded-xl border border-line bg-surface p-2 sm:p-4 ${loading ? "opacity-70" : ""}`}>
         {mounted ? (
-          <FullCalendar
-            plugins={[timeGridPlugin, dayGridPlugin, interactionPlugin]}
-            locale={huLocale}
-            // „Lebegő” idő: a bukaresti helyi időt mutatja, bárhol is van a néző
-            timeZone="UTC"
-            now={() => toBucharestLocal(new Date())}
-            initialView={isMobile ? "timeGridDay" : "timeGridWeek"}
-            headerToolbar={
-              isMobile
-                ? { left: "prev,next", center: "title", right: "today" }
-                : { left: "prev,next today", center: "title", right: "timeGridDay,timeGridWeek,dayGridMonth" }
-            }
-            footerToolbar={isMobile ? { center: "timeGridDay,timeGridWeek,dayGridMonth" } : undefined}
-            firstDay={1}
-            slotDuration="00:15:00"
-            snapDuration="00:05:00"
-            slotLabelInterval="01:00"
-            slotMinTime="06:00:00"
-            slotMaxTime="23:00:00"
-            scrollTime="08:00:00"
-            contentHeight={isMobile ? 560 : 680}
-            nowIndicator
-            // Rövid (10–15 perces) bejegyzés is olvasható magasságú legyen; az ütközők egymás mellé kerüljenek
-            eventMinHeight={30}
-            eventShortHeight={40}
-            slotEventOverlap={false}
-            allDayText="Egész nap"
-            slotLabelFormat={{ hour: "2-digit", minute: "2-digit", hour12: false }}
-            eventTimeFormat={{ hour: "2-digit", minute: "2-digit", hour12: false }}
-            // Csak a kezdés látszik („08:45 Orvos”) – a hosszt a blokk mutatja; így a rövid bejegyzés is kifér
-            displayEventEnd={false}
-            // Egér fölé víve a teljes szöveg buborékban
-            eventDidMount={(arg) => {
-              arg.el.title = arg.event.title;
-            }}
-            businessHours={businessHours}
+          // A mobil/asztali nézet csak a böngészőben derül ki, ezért a naptár a betöltés után jelenik meg
+          <CalendarView
+            isMobile={isMobile}
             events={events}
-            selectable
-            selectMirror
-            editable
-            eventDurationEditable
-            selectLongPressDelay={250}
-            eventLongPressDelay={300}
-            dayMaxEvents
-            datesSet={handleDatesSet}
-            select={handleSelect}
-            eventClick={handleEventClick}
-            eventDrop={handleEventChange}
-            eventResize={handleEventResize}
+            businessHours={businessHours}
+            onDatesSet={handleDatesSet}
+            onSelect={handleSelect}
+            onEventClick={handleEventClick}
+            onEventDrop={handleEventChange}
+            onEventResize={handleEventResize}
           />
         ) : (
-          <div className="h-[560px] animate-pulse rounded-lg bg-background" />
+          CALENDAR_PLACEHOLDER
         )}
       </div>
 

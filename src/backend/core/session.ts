@@ -1,7 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasSupabaseEnv, supabaseEnv } from "@/shared/config/env";
+import { selectStartPageOfUser } from "@/backend/schedule/schedule.queries";
 import { GUEST_ONLY_ROUTES, ROUTES, isProtectedPath, loginPath } from "@/shared/config/routes";
+import { isStartPage, startPagePath } from "@/shared/config/startPage";
 import type { Database } from "@/shared/types/database.types";
 
 /**
@@ -42,7 +44,27 @@ export async function updateSession(request: NextRequest) {
     return redirectKeepingCookies(request, response, ROUTES.home);
   }
 
+  // Az app megnyitása: a barber rögtön a beállított indulóoldalára megy (naptár / új kézi foglalás),
+  // még mielőtt a kezdőlap elkészülne. Az appon belül a logóra / „Kezdőlap”-ra kattintva marad a kezdőlap.
+  if (isLoggedIn && pathname === ROUTES.home && !search && isFreshOpen(request)) {
+    const { data: barber } = await selectStartPageOfUser(supabase, data!.claims.sub as string);
+    const startPage = barber?.status === "approved" ? barber.barber_settings?.start_page : null;
+    const target = startPage && isStartPage(startPage) ? startPagePath(startPage) : null;
+    if (target) return redirectKeepingCookies(request, response, target);
+  }
+
   return response;
+}
+
+/** Az app (vagy az oldal) megnyitása-e: belülről érkezve a böngésző elküldi, honnan jöttünk (ugyanerről az oldalról) */
+function isFreshOpen(request: NextRequest): boolean {
+  const referer = request.headers.get("referer");
+  if (!referer) return true;
+  try {
+    return new URL(referer).host !== request.headers.get("host");
+  } catch {
+    return true;
+  }
 }
 
 /** Átirányítás úgy, hogy a frissített bejelentkezési sütik is megmaradjanak */
