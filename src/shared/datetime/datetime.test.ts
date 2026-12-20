@@ -3,6 +3,7 @@ import {
   addDaysToDate,
   bucharestToUtc,
   bucharestWeekRange,
+  nextQuarterHourSlot,
   formatDateHu,
   formatDateTimeHu,
   toBucharestDate,
@@ -19,6 +20,21 @@ describe("UTC → bukaresti helyi idő", () => {
 
   it("éjfél körül a helyi dátumot adja (nem az UTC-t)", () => {
     expect(toBucharestDate("2026-10-02T22:30:00Z")).toBe("2026-10-03");
+  });
+});
+
+describe("nextQuarterHourSlot", () => {
+  it("a következő negyedórától egy órán át, helyi idő szerint", () => {
+    expect(nextQuarterHourSlot(new Date("2026-12-20T12:07:00Z"))).toEqual({
+      date: "2026-12-20",
+      startTime: "14:15",
+      endTime: "15:15",
+    });
+    expect(nextQuarterHourSlot(new Date("2026-12-20T12:50:00Z"))).toEqual({
+      date: "2026-12-20",
+      startTime: "15:00",
+      endTime: "16:00",
+    });
   });
 });
 

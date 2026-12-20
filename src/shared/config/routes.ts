@@ -20,6 +20,8 @@ export const ROUTES = {
   /** Appon belüli értesítések és a push be-/kikapcsolása */
   notifications: "/ertesitesek",
   barberCalendar: "/naptar",
+  /** Gyors új bejegyzés (kézi foglalás / szünet) naptár nélkül – indulóoldalnak gyorsan betölt */
+  barberNewEntry: "/uj-foglalas",
   barberRequests: "/keresek",
   barberSettings: "/beallitasok",
   /** Beállító varázsló az új barbernek: profil → szolgáltatások → munkaidő → szabályok → kész */
@@ -44,6 +46,7 @@ export const PROTECTED_PREFIXES = [
   ROUTES.myBookings,
   ROUTES.notifications,
   ROUTES.barberCalendar,
+  ROUTES.barberNewEntry,
   ROUTES.barberRequests,
   ROUTES.barberSettings,
   ROUTES.barberSetup,

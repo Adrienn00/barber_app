@@ -10,7 +10,7 @@ export const START_PAGES = [
   {
     value: "new_booking",
     label: "Új kézi foglalás",
-    hint: "A naptárad, rögtön a kézi foglalás űrlapjával (a mostani időponttal) – pl. ha vágás közben hívnak.",
+    hint: "Rögtön a kézi foglalás űrlapja (a mostani időponttal), naptár nélkül, így gyorsan betölt – pl. ha vágás közben hívnak.",
   },
 ] as const;
 
@@ -20,8 +20,8 @@ export function isStartPage(value: string): value is StartPage {
   return START_PAGES.some((p) => p.value === value);
 }
 
-/** A naptár, rögtön a kézi foglalás űrlapjával */
-export const NEW_BOOKING_PATH = `${ROUTES.barberCalendar}?uj=foglalas`;
+/** A kézi foglalás űrlapja külön oldalon, naptár nélkül (gyorsan betölt) */
+export const NEW_BOOKING_PATH = ROUTES.barberNewEntry;
 
 /** Hová vigyük az app megnyitásakor (null: maradjon a kezdőlap) */
 export function startPagePath(page: StartPage): string | null {

@@ -14,7 +14,7 @@ import { Button } from "@/frontend/components/ui/Button";
 import { Dialog } from "@/frontend/components/ui/Dialog";
 import { useBookingChanges } from "@/frontend/lib/useBookingChanges";
 import { type CalendarItem, toBusinessHours, toEventInputs } from "@/frontend/lib/calendarEvents";
-import { floatingToLocal, floatingToUtcIso, toBucharestLocal } from "@/shared/datetime/datetime";
+import { floatingToLocal, floatingToUtcIso, nextQuarterHourSlot, toBucharestLocal } from "@/shared/datetime/datetime";
 import type { CalendarData, CustomerOption, ServiceOption } from "@/shared/types/calendar";
 import type { FormState } from "@/shared/types/form";
 import type { PrivateEventInput } from "@/shared/validation/calendar";
@@ -52,13 +52,7 @@ type Notice = Pick<FormState, "success" | "warning" | "error">;
 
 /** Új bejegyzés a mostani időponttól (negyedórára felfelé kerekítve), egy órára */
 function newNow(tab: NewEntryTab): DialogState {
-  const now = toBucharestLocal(new Date());
-  const minutes = Math.ceil(Number(now.slice(14, 16)) / 15) * 15;
-  const hour = Number(now.slice(11, 13)) + Math.floor(minutes / 60);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const startTime = `${pad(hour % 24)}:${pad(minutes % 60)}`;
-  const endTime = `${pad((hour + 1) % 24)}:${pad(minutes % 60)}`;
-  return { type: "new", slot: { date: now.slice(0, 10), startTime, endTime, allDay: false }, tab };
+  return { type: "new", slot: { ...nextQuarterHourSlot(), allDay: false }, tab };
 }
 
 const CALENDAR_PLACEHOLDER = <div className="h-[560px] animate-pulse rounded-lg bg-background" />;

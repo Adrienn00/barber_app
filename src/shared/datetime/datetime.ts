@@ -45,6 +45,19 @@ export function addDaysToDate(date: string, days: number): string {
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
 
+/** Új bejegyzés alapideje: mostantól (negyedórára felfelé kerekítve) egy órán át, bukaresti idő szerint */
+export function nextQuarterHourSlot(now: Date = new Date()): { date: string; startTime: string; endTime: string } {
+  const local = toBucharestLocal(now);
+  const minutes = Math.ceil(Number(local.slice(14, 16)) / 15) * 15;
+  const hour = Number(local.slice(11, 13)) + Math.floor(minutes / 60);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return {
+    date: local.slice(0, 10),
+    startTime: `${pad(hour % 24)}:${pad(minutes % 60)}`,
+    endTime: `${pad((hour + 1) % 24)}:${pad(minutes % 60)}`,
+  };
+}
+
 /**
  * Az adott időpont bukaresti hete: hétfő 0:00-tól a következő hétfő 0:00-ig, UTC ISO-ban
  * (pontosan úgy, ahogy a naptár heti nézete kéri le – óraátállítás hetén is).
